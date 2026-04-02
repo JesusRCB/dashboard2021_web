@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Listado de Ventas - Control Total</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+        .card { background: white; border-radius: 10px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 1200px; margin: auto; }
+        h1 { color: #1f2937; margin-top: 0; }
+        .btn-volver { display: inline-block; padding: 10px 20px; background: #3b82f6; color: white; text-decoration: none; border-radius: 6px; margin-bottom: 20px; font-weight: bold; }
+        .btn-volver:hover { background: #2563eb; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #e5e7eb; padding: 12px; text-align: left; }
+        th { background: #f9fafb; color: #4b5563; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+        tr:nth-child(even) { background: #f8fafc; }
+        tr:hover { background: #f1f5f9; transition: 0.2s; }
+        
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background: #e2e8f0; color: #475569; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Listado General de Ventas</h1>
+        <p>Aquí puedes consultar cada uno de los 369 registros importados del Excel.</p>
+        
+        <a href="{% url 'inicio' %}" class="btn-volver">← Volver al Dashboard Ejecutivo</a>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Folio</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Sucursal</th>
+                    <th>Vendedor</th>
+                    <th>Método de Pago</th>
+                    <th>Total ($)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venta in ventas %}
+                <tr>
+                    <td><strong>#{{ venta.folio }}</strong></td>
+                    <td>{{ venta.fecha|date:"d/m/Y" }}</td>
+                    <td>{{ venta.cliente.nombre }}</td>
+                    <td>{{ venta.sucursal.nombre }}</td>
+                    <td>{{ venta.vendedor.nombre }}</td>
+                    <td><span class="badge">{{ venta.metodo_pago.nombre }}</span></td>
+                    <td><strong>${{ venta.total|floatformat:2 }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Ejecutivo - Proyecto FCA</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Estilos Generales */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #f4f6f9; color: #1f2937; }
+        header { background: #111827; color: white; padding: 25px; text-align: center; border-bottom: 4px solid #3b82f6; }
+        .contenedor { width: 95%; max-width: 1300px; margin: 20px auto; }
+        .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        h2 { font-size: 1.1rem; color: #374151; margin-top: 0; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; margin-bottom: 20px; }
+
+        /* Estilo de los KPIs (Tarjetas de números) */
+        .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .kpi { background: white; border-left: 6px solid #3b82f6; border-radius: 10px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .kpi h3 { margin: 0; font-size: 13px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi p { margin: 10px 0 0 0; font-size: 24px; font-weight: bold; color: #111827; }
+
+        /* Sección de Botones de Acción */
+        .acciones { display: flex; gap: 15px; flex-wrap: wrap; }
+        .boton { 
+            padding: 12px 20px; background: #1f2937; color: white; text-decoration: none; 
+            border-radius: 8px; font-weight: bold; transition: 0.3s; display: inline-flex; align-items: center; 
+        }
+        .boton:hover { background: #374151; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+        /* Filtros */
+        .fila-filtros { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; }
+        .control { display: flex; flex-direction: column; gap: 5px; }
+        input, select, .btn-aplicar { padding: 10px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; }
+        .btn-aplicar { background: #3b82f6; color: white; border: none; cursor: pointer; font-weight: bold; }
+        .btn-aplicar:hover { background: #2563eb; }
+
+        /* Contenedor de Gráficas */
+        .grid-graficas { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 25px; }
+        .chart-box { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); min-height: 300px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Dashboard Ejecutivo de Ventas</h1>
+    <p>Administración de Datos - 369 Registros Cargados</p>
+</header>
+
+<div class="contenedor">
+
+    <section class="card">
+        <h2>Filtros de Búsqueda</h2>
+        <form method="get" class="fila-filtros">
+            <div class="control">
+                <label>Fecha Inicio:</label>
+                <input type="date" name="fecha_inicio" value="{{ fecha_inicio }}">
+            </div>
+            <div class="control">
+                <label>Fecha Fin:</label>
+                <input type="date" name="fecha_fin" value="{{ fecha_fin }}">
+            </div>
+            <div class="control">
+                <label>Filtrar por Cliente:</label>
+                <select name="cliente">
+                    <option value="">Todos los Clientes</option>
+                    {% for c in clientes %}
+                    <option value="{{ c.id }}" {% if cliente_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-aplicar">Aplicar Filtros</button>
+            <a href="{% url 'inicio' %}" style="color: #6b7280; font-size: 14px; text-decoration: none;">Limpiar filtros</a>
+        </form>
+    </section>
+
+    <div class="grid-kpis">
+        <div class="kpi">
+            <h3>Ingresos Totales</h3>
+            <p>${{ total_ventas|floatformat:2 }}</p>
+        </div>
+        <div class="kpi" style="border-color: #10b981;">
+            <h3>Total Documentos</h3>
+            <p>{{ total_documentos }}</p>
+        </div>
+        <div class="kpi" style="border-color: #f59e0b;">
+            <h3>Ticket Promedio</h3>
+            <p>${{ ticket_promedio|floatformat:2 }}</p>
+        </div>
+        <div class="kpi" style="border-color: #8b5cf6;">
+            <h3>Unidades Vendidas</h3>
+            <p>{{ total_productos_vendidos }}</p>
+        </div>
+    </div>
+
+    <section class="card">
+        <h2>Acciones y Reportes</h2>
+        <div class="acciones">
+            <a class="boton" href="{% url 'lista_ventas' %}">📂 Listado de Ventas</a>
+            <a class="boton" href="{% url 'reporte_mensual' %}" style="background: #10b981;">📅 Reporte Mensual</a>
+            <a class="boton" href="{% url 'dashboard_comparativo' %}" style="background: #f59e0b;">📊 Comparativo</a>
+            <a class="boton" href="/admin/" target="_blank" style="background: #6b7280;">⚙️ Administrador</a>
+        </div>
+    </section>
+
+    <div class="grid-graficas">
+        <div class="chart-box">
+            <canvas id="chartCategorias"></canvas>
+        </div>
+        <div class="chart-box">
+            <canvas id="chartMetodos"></canvas>
+        </div>
+        <div class="chart-box">
+            <canvas id="chartVendedores"></canvas>
+        </div>
+        <div class="chart-box">
+            <canvas id="chartTopProductos"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Configuración de Colores
+    const colores = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f43f5e'];
+
+    // 1. Gráfica de Categorías (Pastel)
+    const dataCat = JSON.parse('{{ ventas_por_categoria_json|safe }}');
+    new Chart(document.getElementById('chartCategorias'), {
+        type: 'pie',
+        data: {
+            labels: dataCat.map(d => d.producto__categoria__nombre),
+            datasets: [{
+                data: dataCat.map(d => d.total_importe),
+                backgroundColor: colores
+            }]
+        },
+        options: { plugins: { title: { display: true, text: 'Ventas por Categoría ($)', font: {size: 16} } } }
+    });
+
+    // 2. Gráfica de Métodos de Pago (Dona)
+    const dataMet = JSON.parse('{{ ventas_por_metodo_json|safe }}');
+    new Chart(document.getElementById('chartMetodos'), {
+        type: 'doughnut',
+        data: {
+            labels: dataMet.map(d => d.metodo_pago__nombre),
+            datasets: [{
+                data: dataMet.map(d => d.total),
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#6b7280']
+            }]
+        },
+        options: { plugins: { title: { display: true, text: 'Uso de Métodos de Pago', font: {size: 16} } } }
+    });
+
+    // 3. Gráfica de Vendedores (Barras Horizontales)
+    const dataVen = JSON.parse('{{ ventas_por_vendedor_json|safe }}');
+    new Chart(document.getElementById('chartVendedores'), {
+        type: 'bar',
+        data: {
+            labels: dataVen.map(d => d.vendedor__nombre),
+            datasets: [{
+                label: 'Ventas Totales ($)',
+                data: dataVen.map(d => d.total),
+                backgroundColor: '#3b82f6'
+            }]
+        },
+        options: { indexAxis: 'y', plugins: { title: { display: true, text: 'Rendimiento por Vendedor', font: {size: 16} } } }
+    });
+
+    // 4. Top 10 Productos (Barras)
+    const dataProd = JSON.parse('{{ productos_mas_vendidos_json|safe }}');
+    new Chart(document.getElementById('chartTopProductos'), {
+        type: 'bar',
+        data: {
+            labels: dataProd.map(d => d.producto__nombre),
+            datasets: [{
+                label: 'Cantidad Vendida',
+                data: dataProd.map(d => d.total_cantidad),
+                backgroundColor: '#8b5cf6'
+            }]
+        },
+        options: { plugins: { title: { display: true, text: 'Top 10 Productos Más Vendidos', font: {size: 16} } } }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte Mensual de Ventas</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #d1d5db; padding: 12px; text-align: left; }
+        th { background: #1f2937; color: white; }
+        tr:nth-child(even) { background: #f9fafb; }
+        .boton { display: inline-block; padding: 10px 15px; background: #1f2937; color: white; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Resumen Mensual de Ventas</h1>
+        <a href="{% url 'inicio' %}" class="boton">Volver al Dashboard</a>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Mes / Año</th>
+                    <th>Total Ventas ($)</th>
+                    <th>Documentos (Folios)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in datos %}
+                <tr>
+                    <td>{{ item.mes|date:"F Y" }}</td>
+                    <td>${{ item.total_ventas|floatformat:2 }}</td>
+                    <td>{{ item.total_documentos }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

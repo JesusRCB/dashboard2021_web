@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Comparativo</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+        .header { 
+            background: linear-gradient(135deg, #111827, #1f2937); 
+            color: white; padding: 25px; border-radius: 10px; margin-bottom: 25px; 
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .grid-tablas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h2 { color: #374151; font-size: 1.2rem; margin-top: 0; border-bottom: 2px solid #f3f4f6; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #e5e7eb; padding: 12px; text-align: left; }
+        th { background: #f9fafb; color: #4b5563; font-weight: 600; }
+        tr:hover { background: #f8fafc; }
+        .btn-volver { color: white; text-decoration: none; border: 1px solid white; padding: 8px 15px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1>Dashboard Comparativo</h1>
+        <p>Análisis por dimensiones (Categoría, Ciudad y Pago)</p>
+    </div>
+    <a href="{% url 'inicio' %}" class="btn-volver">← Volver al Dashboard</a>
+</div>
+
+<div class="grid-tablas">
+    <div class="card">
+        <h2>Ventas por Categoría</h2>
+        <table>
+            <tr><th>Categoría</th><th>Total ($)</th></tr>
+            {% for item in comparativo_categorias %}
+            <tr>
+                <td>{{ item.producto__categoria__nombre }}</td>
+                <td>${{ item.total|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Ventas por Ciudad</h2>
+        <table>
+            <tr><th>Ciudad</th><th>Total ($)</th></tr>
+            {% for item in comparativo_ciudades %}
+            <tr>
+                <td>{{ item.sucursal__ciudad }}</td>
+                <td>${{ item.total|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Ventas por Método de Pago</h2>
+        <table>
+            <tr><th>Método</th><th>Total ($)</th></tr>
+            {% for item in comparativo_metodos %}
+            <tr>
+                <td>{{ item.metodo_pago__nombre }}</td>
+                <td>${{ item.total|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
